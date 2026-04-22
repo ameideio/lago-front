@@ -29,6 +29,9 @@ gql`
     $customer: [ID!]
     $number: [String!]
     $latestVersionOnly: Boolean
+    $fromDate: ISO8601Date
+    $toDate: ISO8601Date
+    $owners: [ID!]
   ) {
     quotes(
       page: $page
@@ -37,6 +40,9 @@ gql`
       customer: $customer
       number: $number
       latestVersionOnly: $latestVersionOnly
+      fromDate: $fromDate
+      toDate: $toDate
+      owners: $owners
     ) {
       metadata {
         currentPage

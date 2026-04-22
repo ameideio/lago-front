@@ -14018,6 +14018,9 @@ export type GetQuotesQueryVariables = Exact<{
   customer?: InputMaybe<Array<Scalars['ID']['input']> | Scalars['ID']['input']>;
   number?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
   latestVersionOnly?: InputMaybe<Scalars['Boolean']['input']>;
+  fromDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
+  toDate?: InputMaybe<Scalars['ISO8601Date']['input']>;
+  owners?: InputMaybe<Array<Scalars['ID']['input']> | Scalars['ID']['input']>;
 }>;
 
 
@@ -37429,7 +37432,7 @@ export type GetQuoteLazyQueryHookResult = ReturnType<typeof useGetQuoteLazyQuery
 export type GetQuoteSuspenseQueryHookResult = ReturnType<typeof useGetQuoteSuspenseQuery>;
 export type GetQuoteQueryResult = Apollo.QueryResult<GetQuoteQuery, GetQuoteQueryVariables>;
 export const GetQuotesDocument = gql`
-    query getQuotes($page: Int, $limit: Int, $status: [StatusEnum!], $customer: [ID!], $number: [String!], $latestVersionOnly: Boolean) {
+    query getQuotes($page: Int, $limit: Int, $status: [StatusEnum!], $customer: [ID!], $number: [String!], $latestVersionOnly: Boolean, $fromDate: ISO8601Date, $toDate: ISO8601Date, $owners: [ID!]) {
   quotes(
     page: $page
     limit: $limit
@@ -37437,6 +37440,9 @@ export const GetQuotesDocument = gql`
     customer: $customer
     number: $number
     latestVersionOnly: $latestVersionOnly
+    fromDate: $fromDate
+    toDate: $toDate
+    owners: $owners
   ) {
     metadata {
       currentPage
@@ -37468,6 +37474,9 @@ export const GetQuotesDocument = gql`
  *      customer: // value for 'customer'
  *      number: // value for 'number'
  *      latestVersionOnly: // value for 'latestVersionOnly'
+ *      fromDate: // value for 'fromDate'
+ *      toDate: // value for 'toDate'
+ *      owners: // value for 'owners'
  *   },
  * });
  */
