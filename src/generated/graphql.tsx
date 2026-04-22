@@ -6367,6 +6367,44 @@ export enum OrderByEnum {
   NetRevenueAmountCents = 'net_revenue_amount_cents'
 }
 
+export type OrderForm = {
+  __typename?: 'OrderForm';
+  billingSnapshot: Scalars['JSON']['output'];
+  createdAt: Scalars['ISO8601DateTime']['output'];
+  customer: Customer;
+  expiresAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  number: Scalars['String']['output'];
+  signedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  signedByUserId?: Maybe<Scalars['ID']['output']>;
+  status: OrderFormStatusEnum;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
+  voidReason?: Maybe<OrderFormVoidReasonEnum>;
+  voidedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+};
+
+/** OrderFormCollection type */
+export type OrderFormCollection = {
+  __typename?: 'OrderFormCollection';
+  /** A collection of paginated OrderFormCollection */
+  collection: Array<OrderForm>;
+  /** Pagination Metadata for navigating the Pagination */
+  metadata: CollectionMetadata;
+};
+
+export enum OrderFormStatusEnum {
+  Expired = 'expired',
+  Generated = 'generated',
+  Signed = 'signed',
+  Voided = 'voided'
+}
+
+export enum OrderFormVoidReasonEnum {
+  Expired = 'expired',
+  Invalid = 'invalid',
+  Manual = 'manual'
+}
+
 export enum OrderTypeEnum {
   OneOff = 'one_off',
   SubscriptionAmendment = 'subscription_amendment',
@@ -7269,6 +7307,10 @@ export type Query = {
   memberships: MembershipCollection;
   /** Query MRR of an organization */
   mrrs: MrrCollection;
+  /** Query a single order form */
+  orderForm?: Maybe<OrderForm>;
+  /** Query order forms */
+  orderForms: OrderFormCollection;
   /** Query the current organization */
   organization?: Maybe<CurrentOrganization>;
   /** Query overdue balances of an organization */
@@ -7920,6 +7962,27 @@ export type QueryMembershipsArgs = {
 export type QueryMrrsArgs = {
   billingEntityId?: InputMaybe<Scalars['ID']['input']>;
   currency?: InputMaybe<CurrencyEnum>;
+};
+
+
+export type QueryOrderFormArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryOrderFormsArgs = {
+  createdAtFrom?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  createdAtTo?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  customerId?: InputMaybe<Array<Scalars['ID']['input']>>;
+  expiresAtFrom?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  expiresAtTo?: InputMaybe<Scalars['ISO8601DateTime']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  number?: InputMaybe<Array<Scalars['String']['input']>>;
+  ownerId?: InputMaybe<Array<Scalars['ID']['input']>>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  quoteNumber?: InputMaybe<Array<Scalars['String']['input']>>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Array<OrderFormStatusEnum>>;
 };
 
 
@@ -10994,6 +11057,15 @@ export type GetInvoiceNumbersForFilterItemInvoiceNumbersQueryVariables = Exact<{
 
 export type GetInvoiceNumbersForFilterItemInvoiceNumbersQuery = { __typename?: 'Query', invoices: { __typename?: 'InvoiceCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Invoice', id: string, number: string }> } };
 
+export type GetCustomersForFilterItemMultipleCustomersQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  searchTerm?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetCustomersForFilterItemMultipleCustomersQuery = { __typename?: 'Query', customers: { __typename?: 'CustomerCollection', metadata: { __typename?: 'CollectionMetadata', currentPage: number, totalPages: number }, collection: Array<{ __typename?: 'Customer', id: string, displayName: string, externalId: string, deletedAt?: any | null }> } };
+
 export type GetPlansForFiltersItemPlanCodeQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -13899,6 +13971,14 @@ export type GetCustomerSubscriptionsForCreateQuoteQueryVariables = Exact<{
 
 export type GetCustomerSubscriptionsForCreateQuoteQuery = { __typename?: 'Query', customer?: { __typename?: 'Customer', id: string, subscriptions: Array<{ __typename?: 'Subscription', id: string, name?: string | null, externalId: string, status?: StatusTypeEnum | null, plan: { __typename?: 'Plan', id: string, name: string, code: string } }> } | null };
 
+export type GetMembersForCreateQuoteQueryVariables = Exact<{
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetMembersForCreateQuoteQuery = { __typename?: 'Query', memberships: { __typename?: 'MembershipCollection', collection: Array<{ __typename?: 'Membership', id: string, user: { __typename?: 'User', id: string, email?: string | null } }> } };
+
 export type VoidQuoteMutationVariables = Exact<{
   input: VoidQuoteInput;
 }>;
@@ -13912,14 +13992,6 @@ export type CloneQuoteMutationVariables = Exact<{
 
 
 export type CloneQuoteMutation = { __typename?: 'Mutation', cloneQuote?: { __typename?: 'Quote', id: string } | null };
-
-export type GetMembersForCreateQuoteQueryVariables = Exact<{
-  page?: InputMaybe<Scalars['Int']['input']>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-}>;
-
-
-export type GetMembersForCreateQuoteQuery = { __typename?: 'Query', memberships: { __typename?: 'MembershipCollection', collection: Array<{ __typename?: 'Membership', id: string, user: { __typename?: 'User', id: string, email?: string | null } }> } };
 
 export type CreateQuoteMutationVariables = Exact<{
   input: CreateQuoteInput;
@@ -23843,6 +23915,65 @@ export type GetInvoiceNumbersForFilterItemInvoiceNumbersQueryHookResult = Return
 export type GetInvoiceNumbersForFilterItemInvoiceNumbersLazyQueryHookResult = ReturnType<typeof useGetInvoiceNumbersForFilterItemInvoiceNumbersLazyQuery>;
 export type GetInvoiceNumbersForFilterItemInvoiceNumbersSuspenseQueryHookResult = ReturnType<typeof useGetInvoiceNumbersForFilterItemInvoiceNumbersSuspenseQuery>;
 export type GetInvoiceNumbersForFilterItemInvoiceNumbersQueryResult = Apollo.QueryResult<GetInvoiceNumbersForFilterItemInvoiceNumbersQuery, GetInvoiceNumbersForFilterItemInvoiceNumbersQueryVariables>;
+export const GetCustomersForFilterItemMultipleCustomersDocument = gql`
+    query getCustomersForFilterItemMultipleCustomers($page: Int, $limit: Int, $searchTerm: String) {
+  customers(
+    page: $page
+    limit: $limit
+    searchTerm: $searchTerm
+    withDeleted: true
+  ) {
+    metadata {
+      currentPage
+      totalPages
+    }
+    collection {
+      id
+      displayName
+      externalId
+      deletedAt
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetCustomersForFilterItemMultipleCustomersQuery__
+ *
+ * To run a query within a React component, call `useGetCustomersForFilterItemMultipleCustomersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCustomersForFilterItemMultipleCustomersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCustomersForFilterItemMultipleCustomersQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *      searchTerm: // value for 'searchTerm'
+ *   },
+ * });
+ */
+export function useGetCustomersForFilterItemMultipleCustomersQuery(baseOptions?: Apollo.QueryHookOptions<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>(GetCustomersForFilterItemMultipleCustomersDocument, options);
+      }
+export function useGetCustomersForFilterItemMultipleCustomersLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>(GetCustomersForFilterItemMultipleCustomersDocument, options);
+        }
+// @ts-ignore
+export function useGetCustomersForFilterItemMultipleCustomersSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>): Apollo.UseSuspenseQueryResult<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>;
+export function useGetCustomersForFilterItemMultipleCustomersSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>): Apollo.UseSuspenseQueryResult<GetCustomersForFilterItemMultipleCustomersQuery | undefined, GetCustomersForFilterItemMultipleCustomersQueryVariables>;
+export function useGetCustomersForFilterItemMultipleCustomersSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>(GetCustomersForFilterItemMultipleCustomersDocument, options);
+        }
+export type GetCustomersForFilterItemMultipleCustomersQueryHookResult = ReturnType<typeof useGetCustomersForFilterItemMultipleCustomersQuery>;
+export type GetCustomersForFilterItemMultipleCustomersLazyQueryHookResult = ReturnType<typeof useGetCustomersForFilterItemMultipleCustomersLazyQuery>;
+export type GetCustomersForFilterItemMultipleCustomersSuspenseQueryHookResult = ReturnType<typeof useGetCustomersForFilterItemMultipleCustomersSuspenseQuery>;
+export type GetCustomersForFilterItemMultipleCustomersQueryResult = Apollo.QueryResult<GetCustomersForFilterItemMultipleCustomersQuery, GetCustomersForFilterItemMultipleCustomersQueryVariables>;
 export const GetPlansForFiltersItemPlanCodeDocument = gql`
     query getPlansForFiltersItemPlanCode($page: Int, $limit: Int, $searchTerm: String) {
   plans(page: $page, limit: $limit, searchTerm: $searchTerm, withDeleted: true) {
@@ -37104,6 +37235,56 @@ export type GetCustomerSubscriptionsForCreateQuoteQueryHookResult = ReturnType<t
 export type GetCustomerSubscriptionsForCreateQuoteLazyQueryHookResult = ReturnType<typeof useGetCustomerSubscriptionsForCreateQuoteLazyQuery>;
 export type GetCustomerSubscriptionsForCreateQuoteSuspenseQueryHookResult = ReturnType<typeof useGetCustomerSubscriptionsForCreateQuoteSuspenseQuery>;
 export type GetCustomerSubscriptionsForCreateQuoteQueryResult = Apollo.QueryResult<GetCustomerSubscriptionsForCreateQuoteQuery, GetCustomerSubscriptionsForCreateQuoteQueryVariables>;
+export const GetMembersForCreateQuoteDocument = gql`
+    query getMembersForCreateQuote($page: Int, $limit: Int) {
+  memberships(page: $page, limit: $limit) {
+    collection {
+      id
+      user {
+        id
+        email
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetMembersForCreateQuoteQuery__
+ *
+ * To run a query within a React component, call `useGetMembersForCreateQuoteQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetMembersForCreateQuoteQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetMembersForCreateQuoteQuery({
+ *   variables: {
+ *      page: // value for 'page'
+ *      limit: // value for 'limit'
+ *   },
+ * });
+ */
+export function useGetMembersForCreateQuoteQuery(baseOptions?: Apollo.QueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
+      }
+export function useGetMembersForCreateQuoteLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
+        }
+// @ts-ignore
+export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>): Apollo.UseSuspenseQueryResult<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>;
+export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>): Apollo.UseSuspenseQueryResult<GetMembersForCreateQuoteQuery | undefined, GetMembersForCreateQuoteQueryVariables>;
+export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
+        }
+export type GetMembersForCreateQuoteQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteQuery>;
+export type GetMembersForCreateQuoteLazyQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteLazyQuery>;
+export type GetMembersForCreateQuoteSuspenseQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteSuspenseQuery>;
+export type GetMembersForCreateQuoteQueryResult = Apollo.QueryResult<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>;
 export const VoidQuoteDocument = gql`
     mutation voidQuote($input: VoidQuoteInput!) {
   voidQuote(input: $input) {
@@ -37171,57 +37352,6 @@ export function useCloneQuoteMutation(baseOptions?: Apollo.MutationHookOptions<C
 export type CloneQuoteMutationHookResult = ReturnType<typeof useCloneQuoteMutation>;
 export type CloneQuoteMutationResult = Apollo.MutationResult<CloneQuoteMutation>;
 export type CloneQuoteMutationOptions = Apollo.BaseMutationOptions<CloneQuoteMutation, CloneQuoteMutationVariables>;
-
-export const GetMembersForCreateQuoteDocument = gql`
-    query getMembersForCreateQuote($page: Int, $limit: Int) {
-  memberships(page: $page, limit: $limit) {
-    collection {
-      id
-      user {
-        id
-        email
-      }
-    }
-  }
-}
-    `;
-
-/**
- * __useGetMembersForCreateQuoteQuery__
- *
- * To run a query within a React component, call `useGetMembersForCreateQuoteQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetMembersForCreateQuoteQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useGetMembersForCreateQuoteQuery({
- *   variables: {
- *      page: // value for 'page'
- *      limit: // value for 'limit'
- *   },
- * });
- */
-export function useGetMembersForCreateQuoteQuery(baseOptions?: Apollo.QueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
-      }
-export function useGetMembersForCreateQuoteLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
-        }
-// @ts-ignore
-export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>): Apollo.UseSuspenseQueryResult<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>;
-export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>): Apollo.UseSuspenseQueryResult<GetMembersForCreateQuoteQuery | undefined, GetMembersForCreateQuoteQueryVariables>;
-export function useGetMembersForCreateQuoteSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>) {
-          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>(GetMembersForCreateQuoteDocument, options);
-        }
-export type GetMembersForCreateQuoteQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteQuery>;
-export type GetMembersForCreateQuoteLazyQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteLazyQuery>;
-export type GetMembersForCreateQuoteSuspenseQueryHookResult = ReturnType<typeof useGetMembersForCreateQuoteSuspenseQuery>;
-export type GetMembersForCreateQuoteQueryResult = Apollo.QueryResult<GetMembersForCreateQuoteQuery, GetMembersForCreateQuoteQueryVariables>;
 export const CreateQuoteDocument = gql`
     mutation createQuote($input: CreateQuoteInput!) {
   createQuote(input: $input) {
