@@ -19,7 +19,7 @@ export const useQuoteVersionActions = () => {
   const { translate } = useInternationalization()
   const { hasPermissions } = usePermissions()
   const navigate = useNavigate()
-  const { approveQuote } = useApproveQuote()
+  const { goToApproveQuote } = useApproveQuote()
   const { openCloneDialog } = useCloneQuote()
 
   const getActions = (version: QuoteListItemFragment): QuoteVersionAction[] => {
@@ -34,7 +34,7 @@ export const useQuoteVersionActions = () => {
         actions.push({
           icon: 'validate-unfilled',
           label: translate('text_1776414006125k6n9d1baloi'),
-          onAction: () => approveQuote(id),
+          onAction: () => goToApproveQuote(id),
         })
       }
 
