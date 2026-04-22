@@ -13946,13 +13946,6 @@ export type DownloadInvoiceXmlMutationVariables = Exact<{
 
 export type DownloadInvoiceXmlMutation = { __typename?: 'Mutation', downloadInvoiceXml?: { __typename?: 'Invoice', id: string, xmlUrl?: string | null } | null };
 
-export type ApproveQuoteMutationVariables = Exact<{
-  input: ApproveQuoteInput;
-}>;
-
-
-export type ApproveQuoteMutation = { __typename?: 'Mutation', approveQuote?: { __typename?: 'Quote', id: string, status: StatusEnum } | null };
-
 export type GetCustomersForCreateQuoteQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -37072,40 +37065,6 @@ export function useDownloadInvoiceXmlMutation(baseOptions?: Apollo.MutationHookO
 export type DownloadInvoiceXmlMutationHookResult = ReturnType<typeof useDownloadInvoiceXmlMutation>;
 export type DownloadInvoiceXmlMutationResult = Apollo.MutationResult<DownloadInvoiceXmlMutation>;
 export type DownloadInvoiceXmlMutationOptions = Apollo.BaseMutationOptions<DownloadInvoiceXmlMutation, DownloadInvoiceXmlMutationVariables>;
-export const ApproveQuoteDocument = gql`
-    mutation approveQuote($input: ApproveQuoteInput!) {
-  approveQuote(input: $input) {
-    id
-    status
-  }
-}
-    `;
-export type ApproveQuoteMutationFn = Apollo.MutationFunction<ApproveQuoteMutation, ApproveQuoteMutationVariables>;
-
-/**
- * __useApproveQuoteMutation__
- *
- * To run a mutation, you first call `useApproveQuoteMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useApproveQuoteMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [approveQuoteMutation, { data, loading, error }] = useApproveQuoteMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useApproveQuoteMutation(baseOptions?: Apollo.MutationHookOptions<ApproveQuoteMutation, ApproveQuoteMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ApproveQuoteMutation, ApproveQuoteMutationVariables>(ApproveQuoteDocument, options);
-      }
-export type ApproveQuoteMutationHookResult = ReturnType<typeof useApproveQuoteMutation>;
-export type ApproveQuoteMutationResult = Apollo.MutationResult<ApproveQuoteMutation>;
-export type ApproveQuoteMutationOptions = Apollo.BaseMutationOptions<ApproveQuoteMutation, ApproveQuoteMutationVariables>;
 export const GetCustomersForCreateQuoteDocument = gql`
     query getCustomersForCreateQuote($page: Int, $limit: Int, $searchTerm: String) {
   customers(page: $page, limit: $limit, searchTerm: $searchTerm) {
