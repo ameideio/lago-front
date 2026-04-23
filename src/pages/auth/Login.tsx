@@ -6,6 +6,7 @@ import { generatePath, Link, useLocation, useNavigate, useSearchParams } from 'r
 import { object, string } from 'yup'
 
 import GoogleAuthButton from '~/components/auth/GoogleAuthButton'
+import OidcAuthButton from '~/components/auth/OidcAuthButton'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Typography } from '~/components/designSystem/Typography'
@@ -20,7 +21,7 @@ import { useDeveloperTool } from '~/hooks/useDeveloperTool'
 import { useIframeConfig } from '~/hooks/useIframeConfig'
 import { Card, Page, StyledLogo } from '~/styles/auth'
 
-const { disableSignUp } = envGlobalVar()
+const { disableSignUp, oidcProviderName } = envGlobalVar()
 
 gql`
   mutation loginUser($input: LoginUserInput!) {
@@ -135,6 +136,13 @@ const Login = () => {
                 <GoogleAuthButton
                   mode="login"
                   label={translate('text_660bf95c75dd928ced0ecb31')}
+                  hideAlert={!!loginError}
+                />
+                <OidcAuthButton
+                  mode="login"
+                  label={translate('text_1761256672164q53l5eycr3r', {
+                    provider: oidcProviderName,
+                  })}
                   hideAlert={!!loginError}
                 />
                 <Button

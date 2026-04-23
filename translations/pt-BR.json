@@ -3131,5 +3131,11 @@
   "text_1755599398258mj61iwjhhfk": "Solicitar acesso ao uso projetado",
   "text_1755599398258w59pin31rfe": "Olá, gostaria de acessar seu complemento de uso projetado. \n\nEntre em contato se precisar de mais informações!",
   "text_1756372772688ov7fcui4x30": "por semestre",
-  "text_1737477631498hwm4np3kbnd": "Este alerta não existe mais"
+  "text_1737477631498hwm4np3kbnd": "Este alerta não existe mais",
+  "text_1761256350207jlwm1kjx7qj": "Single Sign-On",
+  "text_1761256672164q53l5eycr3r": "Entrar com {{provider}}",
+  "text_17612566830976axpjrcwzdr": "Juntar-se com {{provider}}",
+  "text_1761256700934rfsl2le2eyo": "Desculpe, {{provider}} não está configurado em suas variáveis de ambiente. Por favor, <a rel=\"noopener noreferrer external\" target=\"_blank\" href=\"{{href}}\">leia a documentação</a>.",
+  "text_1761256717488oc8dcd1p8co": "Ocorreu um erro ao buscar informações do usuário em {{provider}}. Por favor, tente novamente.",
+  "text_1761256749381ugv1zhr04vd": "Permite logins usando o provedor configurado de single sign-on."
 }

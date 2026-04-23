@@ -48,6 +48,10 @@ export const typeDefs = gql`
     invalid_google_token
     google_auth_missing_setup
     google_login_method_not_authorized
+    oidc_auth_missing_setup
+    oidc_invalid_code
+    oidc_login_method_not_authorized
+    oidc_userinfo_error
     domain_not_configured
     okta_login_method_not_authorized
     okta_userinfo_error

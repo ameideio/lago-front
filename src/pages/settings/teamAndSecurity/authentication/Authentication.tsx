@@ -16,6 +16,7 @@ import {
   SettingsListWrapper,
   SettingsWithTabsPaddedContainer,
 } from '~/components/layouts/Settings'
+import { envGlobalVar } from '~/core/apolloClient'
 import { OKTA_AUTHENTICATION_ROUTE } from '~/core/router'
 import {
   AddOktaIntegrationDialogFragmentDoc,
@@ -55,6 +56,7 @@ gql`
 const Authentication = () => {
   const { isPremium } = useCurrentUser()
   const { translate } = useInternationalization()
+  const { oidcProviderName } = envGlobalVar()
   const {
     organization: { premiumIntegrations, authenticationMethods } = {},
     loading: organizationLoading,
@@ -280,7 +282,7 @@ const Authentication = () => {
           sublabel={translate('text_664c732c264d7eed1c74fd9c')}
         />
         {organizationLoading ? (
-          <SettingsListItemLoadingSkeleton count={3} />
+          <SettingsListItemLoadingSkeleton count={4} />
         ) : (
           <SettingsListItem className="gap-4">
             <Selector
@@ -312,6 +314,22 @@ const Authentication = () => {
                   ? 'enabled'
                   : 'disabled',
                 method: AuthenticationMethodsEnum.GoogleOauth,
+              })}
+            />
+
+            <Selector
+              title={oidcProviderName}
+              subtitle={translate('text_1761256749381ugv1zhr04vd')}
+              icon={
+                <Avatar size="big" variant="connector">
+                  <Icon name="key" color="black" />
+                </Avatar>
+              }
+              endContent={getEndContent({
+                type: authenticationMethods?.includes(AuthenticationMethodsEnum.Oidc)
+                  ? 'enabled'
+                  : 'disabled',
+                method: AuthenticationMethodsEnum.Oidc,
               })}
             />
 

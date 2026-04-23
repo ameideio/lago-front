@@ -4056,5 +4056,11 @@
   "text_17767988500520plhs9f7tkm": "{{emailUpdater}} updated {{emailUpdated}}’s role to {{rolesAdded}} (previously {{rolesDeleted}})",
   "text_1776883338722o7e5us2iq7h": "Anniversary",
   "text_177688333872224m25xpq3m2": "Calendar",
-  "text_1775559630554ourrtpgddty": "Copied to clipboard"
+  "text_1775559630554ourrtpgddty": "Copied to clipboard",
+  "text_1761256350207jlwm1kjx7qj": "Single Sign-On",
+  "text_1761256672164q53l5eycr3r": "Log In with {{provider}}",
+  "text_17612566830976axpjrcwzdr": "Join with {{provider}}",
+  "text_1761256700934rfsl2le2eyo": "Sorry, {{provider}} is not configured in your environment variables. Please <a rel=\"noopener noreferrer external\" target=\"_blank\" href=\"{{href}}\">read the documentation</a>.",
+  "text_1761256717488oc8dcd1p8co": "There was an error while fetching user info from {{provider}}. Please try again.",
+  "text_1761256749381ugv1zhr04vd": "Allows logins using the configured single sign-on provider."
 }

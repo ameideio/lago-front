@@ -6,6 +6,7 @@ interface EnvGlobal {
   appEnv: AppEnvEnum
   apiUrl: string
   lagoOauthProxyUrl: string
+  oidcProviderName: string
   disableSignUp: boolean
   appVersion: string
   nangoPublicKey: string
@@ -24,6 +25,7 @@ export const envGlobalVar = makeVar<EnvGlobal>({
   apiUrl: getApiUrl(),
   appEnv: window.APP_ENV || APP_ENV,
   lagoOauthProxyUrl: window.LAGO_OAUTH_PROXY_URL || LAGO_OAUTH_PROXY_URL,
+  oidcProviderName: window.LAGO_OIDC_PROVIDER_NAME || LAGO_OIDC_PROVIDER_NAME || 'SSO',
   disableSignUp: (window.LAGO_DISABLE_SIGNUP || LAGO_DISABLE_SIGNUP) === 'true',
   appVersion: APP_VERSION,
   nangoPublicKey: window.NANGO_PUBLIC_KEY || NANGO_PUBLIC_KEY,
