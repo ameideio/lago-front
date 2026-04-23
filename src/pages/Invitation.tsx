@@ -5,13 +5,14 @@ import { useEffect, useMemo } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
 import GoogleAuthButton from '~/components/auth/GoogleAuthButton'
+import OidcAuthButton from '~/components/auth/OidcAuthButton'
 import { Alert } from '~/components/designSystem/Alert'
 import { Button } from '~/components/designSystem/Button'
 import { Skeleton } from '~/components/designSystem/Skeleton'
 import { Typography } from '~/components/designSystem/Typography'
 import { PasswordValidationHints } from '~/components/form/PasswordValidationHints/PasswordValidationHints'
 import { TextInput } from '~/components/form/TextInput'
-import { hasDefinedGQLError, onLogIn } from '~/core/apolloClient'
+import { envGlobalVar, hasDefinedGQLError, onLogIn } from '~/core/apolloClient'
 import { DOCUMENTATION_ENV_VARS } from '~/core/constants/externalUrls'
 import { LOGIN_ROUTE } from '~/core/router'
 import { addValuesToUrlState } from '~/core/utils/urlUtils'
@@ -23,6 +24,7 @@ import {
   useFetchOktaAuthorizeUrlMutation,
   useGetinviteQuery,
   useGoogleAcceptInviteMutation,
+  useOidcAcceptInviteMutation,
   useOktaAcceptInviteMutation,
 } from '~/generated/graphql'
 import { useIsAuthenticated } from '~/hooks/auth/useIsAuthenticated'
@@ -64,6 +66,12 @@ gql`
     }
   }
 
+  mutation oidcAcceptInvite($input: OidcAcceptInviteInput!) {
+    oidcAcceptInvite(input: $input) {
+      token
+    }
+  }
+
   mutation fetchOktaAuthorizeUrl($input: OktaAuthorizeInput!) {
     oktaAuthorize(input: $input) {
       url
@@ -82,11 +90,14 @@ gql`
 const Invitation = () => {
   const { isAuthenticated } = useIsAuthenticated()
   const { translate } = useInternationalization()
+  const { oidcProviderName } = envGlobalVar()
   const { token } = useParams()
   const client = useApolloClient()
   const [searchParams] = useSearchParams()
 
   const googleCode = searchParams.get('code') || ''
+  const oidcCode = searchParams.get('oidcCode') || ''
+  const oidcState = searchParams.get('oidcState') || ''
   const oktaCode = searchParams.get('oktaCode') || ''
   const oktaState = searchParams.get('oktaState') || ''
 
@@ -112,6 +123,15 @@ const Invitation = () => {
     onCompleted: async (res) => {
       if (!!res?.googleAcceptInvite) {
         await onLogIn(client, res?.googleAcceptInvite.token)
+      }
+    },
+  })
+
+  const [oidcAcceptInvite, { error: oidcAcceptInviteError }] = useOidcAcceptInviteMutation({
+    context: { silentErrorCodes: [LagoApiError.UnprocessableEntity] },
+    onCompleted: async (res) => {
+      if (!!res?.oidcAcceptInvite) {
+        await onLogIn(client, res?.oidcAcceptInvite.token)
       }
     },
   })
@@ -191,6 +211,21 @@ const Invitation = () => {
   }, [googleCode, token])
 
   useEffect(() => {
+    if (!!oidcCode && !!oidcState && !!token) {
+      oidcAcceptInvite({
+        variables: {
+          input: {
+            code: oidcCode,
+            state: oidcState,
+            inviteToken: token || '',
+          },
+        },
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [oidcCode, oidcState, token])
+
+  useEffect(() => {
     if (!!oktaCode && !!oktaState && !!token) {
       oktaAcceptInvite({
         variables: {
@@ -209,6 +244,7 @@ const Invitation = () => {
     if (
       !acceptInviteError &&
       !googleAcceptInviteError &&
+      !oidcAcceptInviteError &&
       !oktaAcceptInviteError &&
       !oktaAuthorizeUrlError
     )
@@ -228,6 +264,22 @@ const Invitation = () => {
 
     if (hasDefinedGQLError('InviteEmailMistmatch', googleAcceptInviteError)) {
       return translate('text_660bf95c75dd928ced0ecb2b')
+    }
+
+    if (hasDefinedGQLError('OidcUserinfoError', oidcAcceptInviteError)) {
+      return translate('text_1761256717488oc8dcd1p8co', {
+        provider: oidcProviderName,
+      })
+    }
+
+    if (hasDefinedGQLError('OidcInvalidCode', oidcAcceptInviteError)) {
+      return translate('text_62b31e1f6a5b8b1b745ece48')
+    }
+
+    if (hasDefinedGQLError('LoginMethodNotAuthorized', oidcAcceptInviteError)) {
+      return translate('text_17521583805554mlsol8fld6', {
+        method: translate('text_1761256350207jlwm1kjx7qj'),
+      })
     }
 
     if (hasDefinedGQLError('DomainNotConfigured', oktaAuthorizeUrlError)) {
@@ -259,7 +311,13 @@ const Invitation = () => {
     return
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [acceptInviteError, googleAcceptInviteError, oktaAcceptInviteError, oktaAuthorizeUrlError])
+  }, [
+    acceptInviteError,
+    googleAcceptInviteError,
+    oidcAcceptInviteError,
+    oktaAcceptInviteError,
+    oktaAuthorizeUrlError,
+  ])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -319,6 +377,14 @@ const Invitation = () => {
                   mode="invite"
                   invitationToken={token || ''}
                   label={translate('text_664c90c9b2b6c2012aa50bd3')}
+                />
+
+                <OidcAuthButton
+                  mode="invite"
+                  invitationToken={token || ''}
+                  label={translate('text_17612566830976axpjrcwzdr', {
+                    provider: oidcProviderName,
+                  })}
                 />
 
                 <Button

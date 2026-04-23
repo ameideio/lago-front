@@ -14,6 +14,7 @@ const ResetPassword = lazyLoad(() => import('~/pages/auth/ResetPassword'))
 const Invitation = lazyLoad(() => import('~/pages/Invitation'))
 const InvitationInit = lazyLoad(() => import('~/pages/InvitationInit'))
 const GoogleAuthCallback = lazyLoad(() => import('~/pages/auth/GoogleAuthCallback'))
+const OidcAuthCallback = lazyLoad(() => import('~/pages/auth/OidcAuthCallback'))
 const LoginOkta = lazyLoad(() => import('~/pages/auth/LoginOkta'))
 const OktaAuthCallback = lazyLoad(() => import('~/pages/auth/OktaAuthCallback'))
 
@@ -26,6 +27,7 @@ export const SIGN_UP_ROUTE = '/sign-up'
 export const INVITATION_ROUTE = '/invitation/:token'
 export const INVITATION_ROUTE_FORM = '/invitation/:token/form'
 export const GOOGLE_AUTH_CALLBACK = '/auth/google/callback'
+export const OIDC_AUTH_CALLBACK = '/auth/oidc/callback'
 export const OKTA_AUTH_CALLBACK = '/auth/okta/callback'
 
 export const authRoutes: CustomRouteObject[] = [
@@ -56,6 +58,11 @@ export const authRoutes: CustomRouteObject[] = [
   {
     path: GOOGLE_AUTH_CALLBACK,
     element: <GoogleAuthCallback />,
+    onlyPublic: true,
+  },
+  {
+    path: OIDC_AUTH_CALLBACK,
+    element: <OidcAuthCallback />,
     onlyPublic: true,
   },
   {

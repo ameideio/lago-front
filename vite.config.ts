@@ -125,6 +125,7 @@ export default defineConfig(({ mode }) => {
       DOMAIN: JSON.stringify(env.LAGO_DOMAIN),
       APP_VERSION: JSON.stringify(appVersion || version), // Fallback to package.json version when APP_VERSION env var is not set
       LAGO_OAUTH_PROXY_URL: JSON.stringify(env.LAGO_OAUTH_PROXY_URL),
+      LAGO_OIDC_PROVIDER_NAME: JSON.stringify(env.LAGO_OIDC_PROVIDER_NAME),
       LAGO_DISABLE_SIGNUP: JSON.stringify(env.LAGO_DISABLE_SIGNUP),
       NANGO_PUBLIC_KEY: JSON.stringify(env.NANGO_PUBLIC_KEY),
       SENTRY_DSN: JSON.stringify(env.SENTRY_DSN),

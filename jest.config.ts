@@ -73,6 +73,7 @@ export default {
     APP_VERSION: '1.0.0',
     IS_REACT_ACT_ENVIRONMENT: true,
     LAGO_OAUTH_PROXY_URL: 'https://proxy.lago.dev',
+    LAGO_OIDC_PROVIDER_NAME: 'SSO',
     LAGO_DISABLE_SIGNUP: 'false',
     NANGO_PUBLIC_KEY: '',
     SENTRY_DSN: 'https://sentry.io/',

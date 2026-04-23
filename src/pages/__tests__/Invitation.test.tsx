@@ -28,6 +28,13 @@ jest.mock('~/components/auth/GoogleAuthButton', () => ({
   ),
 }))
 
+jest.mock('~/components/auth/OidcAuthButton', () => ({
+  __esModule: true,
+  default: ({ label }: { label: string }) => (
+    <button data-testid="oidc-auth-button">{label}</button>
+  ),
+}))
+
 const mockPasswordValidation = jest.fn()
 
 jest.mock('~/hooks/forms/usePasswordValidation', () => ({
@@ -210,6 +217,14 @@ describe('Invitation', () => {
 
       await waitFor(() => {
         expect(screen.getByText('text_664c90c9b2b6c2012aa50bd5')).toBeInTheDocument()
+      })
+    })
+
+    it('should show OIDC auth button', async () => {
+      await renderInvitation()
+
+      await waitFor(() => {
+        expect(screen.getByTestId('oidc-auth-button')).toBeInTheDocument()
       })
     })
 
