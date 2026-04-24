@@ -119,6 +119,10 @@ describe('usePermissionsInvoiceActions', () => {
       appEnv: AppEnvEnum.qa,
       apiUrl: 'test',
       lagoOauthProxyUrl: 'test',
+      oidcClientId: 'billing-client',
+      oidcEndSessionEndpoint:
+        'https://auth.example.com/realms/ameide/protocol/openid-connect/logout',
+      oidcOnly: false,
       oidcProviderName: 'SSO',
       disableSignUp: false,
       appVersion: 'test',
@@ -202,6 +206,10 @@ describe('usePermissionsInvoiceActions', () => {
         appEnv: AppEnvEnum.qa,
         apiUrl: 'test',
         lagoOauthProxyUrl: 'test',
+        oidcClientId: 'billing-client',
+        oidcEndSessionEndpoint:
+          'https://auth.example.com/realms/ameide/protocol/openid-connect/logout',
+        oidcOnly: false,
         oidcProviderName: 'SSO',
         disableSignUp: false,
         appVersion: 'test',

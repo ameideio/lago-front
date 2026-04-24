@@ -6,6 +6,9 @@ interface EnvGlobal {
   appEnv: AppEnvEnum
   apiUrl: string
   lagoOauthProxyUrl: string
+  oidcClientId: string
+  oidcEndSessionEndpoint: string
+  oidcOnly: boolean
   oidcProviderName: string
   disableSignUp: boolean
   appVersion: string
@@ -25,6 +28,10 @@ export const envGlobalVar = makeVar<EnvGlobal>({
   apiUrl: getApiUrl(),
   appEnv: window.APP_ENV || APP_ENV,
   lagoOauthProxyUrl: window.LAGO_OAUTH_PROXY_URL || LAGO_OAUTH_PROXY_URL,
+  oidcClientId: window.LAGO_OIDC_CLIENT_ID || LAGO_OIDC_CLIENT_ID || '',
+  oidcEndSessionEndpoint:
+    window.LAGO_OIDC_END_SESSION_ENDPOINT || LAGO_OIDC_END_SESSION_ENDPOINT || '',
+  oidcOnly: (window.LAGO_OIDC_ONLY || LAGO_OIDC_ONLY) === 'true',
   oidcProviderName: window.LAGO_OIDC_PROVIDER_NAME || LAGO_OIDC_PROVIDER_NAME || 'SSO',
   disableSignUp: (window.LAGO_DISABLE_SIGNUP || LAGO_DISABLE_SIGNUP) === 'true',
   appVersion: APP_VERSION,

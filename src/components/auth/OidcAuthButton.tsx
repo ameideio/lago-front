@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client'
 import Stack from '@mui/material/Stack'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
 import { Alert } from '~/components/designSystem/Alert'
@@ -53,13 +53,63 @@ type OidcAuthButtonProps = {
   label: string
   invitationToken?: string
   hideAlert?: boolean
+  autoRedirect?: boolean
 }
 
-const OidcAuthButton = ({ invitationToken, hideAlert, label, mode }: OidcAuthButtonProps) => {
+const triggerOidcAuthorize = async ({
+  invitationToken,
+  mode,
+  oidcAuthorize,
+  previousLocation,
+  setErrorCode,
+}: {
+  invitationToken?: string
+  mode: OidcAuthModeEnum
+  oidcAuthorize: ReturnType<typeof useOidcAuthorizeMutation>[0]
+  previousLocation?: string
+  setErrorCode: (value?: OidcErrorCodes) => void
+}) => {
+  const { data, errors } = await oidcAuthorize({
+    variables: {
+      input: {
+        inviteToken: invitationToken,
+      },
+    },
+  })
+
+  if (hasDefinedGQLError('OidcAuthMissingSetup', errors)) {
+    return setErrorCode('oidc_auth_missing_setup')
+  }
+
+  if (!data?.oidcAuthorize?.url) {
+    return setErrorCode('oidc_invalid_code')
+  }
+
+  setErrorCode(undefined)
+
+  window.location.href = addValuesToUrlState({
+    url: data.oidcAuthorize.url,
+    stateType: 'string',
+    values: {
+      mode,
+      ...(previousLocation ? { redirectPath: previousLocation } : {}),
+      ...(invitationToken ? { invitationToken } : {}),
+    },
+  })
+}
+
+const OidcAuthButton = ({
+  autoRedirect = false,
+  invitationToken,
+  hideAlert,
+  label,
+  mode,
+}: OidcAuthButtonProps) => {
   const { translate } = useInternationalization()
   const { oidcProviderName } = envGlobalVar()
   const [searchParams] = useSearchParams()
   const [errorCode, setErrorCode] = useState<OidcErrorCodes>()
+  const autoRedirectStartedRef = useRef(false)
   const lagoErrorCode = searchParams.get('lago_error_code') || ''
   const location = useLocation()
   const previousLocation = location.state?.from?.pathname
@@ -77,6 +127,22 @@ const OidcAuthButton = ({ invitationToken, hideAlert, label, mode }: OidcAuthBut
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (!autoRedirect || !!errorCode || autoRedirectStartedRef.current) {
+      return
+    }
+
+    autoRedirectStartedRef.current = true
+
+    void triggerOidcAuthorize({
+      invitationToken,
+      mode,
+      oidcAuthorize,
+      previousLocation,
+      setErrorCode,
+    })
+  }, [autoRedirect, errorCode, invitationToken, mode, oidcAuthorize, previousLocation])
 
   return (
     <Stack spacing={8}>
@@ -99,32 +165,14 @@ const OidcAuthButton = ({ invitationToken, hideAlert, label, mode }: OidcAuthBut
         variant="tertiary"
         loading={loading}
         onClick={async () => {
-          const { data, errors } = await oidcAuthorize({
-            variables: {
-              input: {
-                inviteToken: invitationToken,
-              },
-            },
-          })
+          autoRedirectStartedRef.current = true
 
-          if (hasDefinedGQLError('OidcAuthMissingSetup', errors)) {
-            return setErrorCode('oidc_auth_missing_setup')
-          }
-
-          if (!data?.oidcAuthorize?.url) {
-            return setErrorCode('oidc_invalid_code')
-          }
-
-          setErrorCode(undefined)
-
-          window.location.href = addValuesToUrlState({
-            url: data.oidcAuthorize.url,
-            stateType: 'string',
-            values: {
-              mode,
-              ...(previousLocation ? { redirectPath: previousLocation } : {}),
-              ...(invitationToken ? { invitationToken } : {}),
-            },
+          await triggerOidcAuthorize({
+            invitationToken,
+            mode,
+            oidcAuthorize,
+            previousLocation,
+            setErrorCode,
           })
         }}
       >

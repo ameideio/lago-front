@@ -3,7 +3,7 @@ import { envGlobalVar } from '~/core/apolloClient'
 import { CustomRouteObject } from './types'
 import { lazyLoad } from './utils'
 
-const { disableSignUp } = envGlobalVar()
+const { disableSignUp, oidcOnly } = envGlobalVar()
 
 // ----------- Pages -----------
 const Login = lazyLoad(() => import('~/pages/auth/Login'))
@@ -31,7 +31,7 @@ export const OIDC_AUTH_CALLBACK = '/auth/oidc/callback'
 export const OKTA_AUTH_CALLBACK = '/auth/okta/callback'
 
 export const authRoutes: CustomRouteObject[] = [
-  ...(!disableSignUp
+  ...(!disableSignUp && !oidcOnly
     ? [
         {
           path: SIGN_UP_ROUTE,
@@ -45,36 +45,44 @@ export const authRoutes: CustomRouteObject[] = [
     element: <Login />,
     onlyPublic: true,
   },
-  {
-    path: LOGIN_OKTA,
-    element: <LoginOkta />,
-    onlyPublic: true,
-  },
-  {
-    path: FORGOT_PASSWORD_ROUTE,
-    element: <ForgotPassword />,
-    onlyPublic: true,
-  },
-  {
-    path: GOOGLE_AUTH_CALLBACK,
-    element: <GoogleAuthCallback />,
-    onlyPublic: true,
-  },
+  ...(!oidcOnly
+    ? [
+        {
+          path: LOGIN_OKTA,
+          element: <LoginOkta />,
+          onlyPublic: true,
+        },
+        {
+          path: FORGOT_PASSWORD_ROUTE,
+          element: <ForgotPassword />,
+          onlyPublic: true,
+        },
+        {
+          path: GOOGLE_AUTH_CALLBACK,
+          element: <GoogleAuthCallback />,
+          onlyPublic: true,
+        },
+      ]
+    : []),
   {
     path: OIDC_AUTH_CALLBACK,
     element: <OidcAuthCallback />,
     onlyPublic: true,
   },
-  {
-    path: OKTA_AUTH_CALLBACK,
-    element: <OktaAuthCallback />,
-    onlyPublic: true,
-  },
-  {
-    path: RESET_PASSWORD_ROUTE,
-    element: <ResetPassword />,
-    onlyPublic: true,
-  },
+  ...(!oidcOnly
+    ? [
+        {
+          path: OKTA_AUTH_CALLBACK,
+          element: <OktaAuthCallback />,
+          onlyPublic: true,
+        },
+        {
+          path: RESET_PASSWORD_ROUTE,
+          element: <ResetPassword />,
+          onlyPublic: true,
+        },
+      ]
+    : []),
   {
     path: INVITATION_ROUTE,
     element: <InvitationInit />,

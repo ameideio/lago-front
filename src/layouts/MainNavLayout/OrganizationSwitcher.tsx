@@ -242,7 +242,7 @@ export const OrganizationSwitcher = ({
                 size="small"
                 startIcon="logout"
                 data-test={ORGANIZATION_SWITCHER_LOGOUT_TEST_ID}
-                onClick={async () => await logOut(client, true)}
+                onClick={async () => await logOut(client, true, { oidcLogout: true })}
               >
                 {translate('text_623b497ad05b960101be3444')}
               </Button>
