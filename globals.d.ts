@@ -10,6 +10,9 @@ declare var API_URL: string
 declare var LAGO_DOMAIN: string
 declare var APP_VERSION: string
 declare var LAGO_OAUTH_PROXY_URL: string
+declare var LAGO_OIDC_CLIENT_ID: string
+declare var LAGO_OIDC_END_SESSION_ENDPOINT: string
+declare var LAGO_OIDC_ONLY: string
 declare var LAGO_OIDC_PROVIDER_NAME: string
 declare var LAGO_DISABLE_SIGNUP: string
 declare var NANGO_PUBLIC_KEY: string

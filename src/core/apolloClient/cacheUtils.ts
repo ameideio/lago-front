@@ -1,6 +1,7 @@
 import { ApolloClient, ApolloQueryResult, gql } from '@apollo/client'
 
 import { ORGANIZATION_LS_KEY_ID } from '~/core/constants/localStorageKeys'
+import { buildOidcLogoutUrl, OIDC_SIGNED_OUT_PARAM } from '~/core/utils/oidcUtils'
 import {
   CurrentUserFragmentDoc,
   GetCurrentUserInfosForLoginQuery,
@@ -11,6 +12,7 @@ import { DEVTOOL_AUTO_SAVE_KEY, resetDevtoolsNavigation } from '~/hooks/useDevel
 import {
   addToast,
   AUTH_TOKEN_LS_KEY,
+  envGlobalVar,
   resetLocationHistoryVar,
   TMP_AUTH_TOKEN_LS_KEY,
   updateAuthTokenVar,
@@ -55,7 +57,11 @@ export const removeItemFromLS = (key: string) => {
 }
 
 // --------------------- Auth utils ---------------------
-export const logOut = async (client: ApolloClient<object>, resetLocationHistory?: boolean) => {
+export const logOut = async (
+  client: ApolloClient<object>,
+  resetLocationHistory?: boolean,
+  options?: { oidcLogout?: boolean },
+) => {
   // Reset devtools navigation to prevent stale queries with old transactionIds
   resetDevtoolsNavigation()
   // Cancels active operations
@@ -65,6 +71,25 @@ export const logOut = async (client: ApolloClient<object>, resetLocationHistory?
   updateAuthTokenVar()
 
   resetLocationHistory && resetLocationHistoryVar()
+
+  if (!options?.oidcLogout || typeof window === 'undefined') {
+    return
+  }
+
+  const signedOutUrl = new URL('/login', window.location.origin)
+
+  signedOutUrl.searchParams.set(OIDC_SIGNED_OUT_PARAM, '1')
+
+  const { oidcClientId, oidcEndSessionEndpoint, oidcOnly } = envGlobalVar()
+  const oidcLogoutUrl = oidcOnly
+    ? buildOidcLogoutUrl({
+        clientId: oidcClientId,
+        endSessionEndpoint: oidcEndSessionEndpoint,
+        postLogoutRedirectUri: signedOutUrl.toString(),
+      })
+    : null
+
+  window.location.assign(oidcLogoutUrl || signedOutUrl.toString())
 }
 
 const getCurrentUserOrganization = async (client: ApolloClient<object>, token: string) => {

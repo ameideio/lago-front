@@ -14,14 +14,13 @@ import { TextInputField } from '~/components/form'
 import { envGlobalVar, hasDefinedGQLError, onLogIn } from '~/core/apolloClient'
 import { authenticationMethodsMapping } from '~/core/constants/authenticationMethodsMapping'
 import { FORGOT_PASSWORD_ROUTE, LOGIN_OKTA, SIGN_UP_ROUTE } from '~/core/router'
+import { shouldAutoRedirectToOidc } from '~/core/utils/oidcUtils'
 import { AuthenticationMethodsEnum, LagoApiError, useLoginUserMutation } from '~/generated/graphql'
 import { useInternationalization } from '~/hooks/core/useInternationalization'
 import { useShortcuts } from '~/hooks/ui/useShortcuts'
 import { useDeveloperTool } from '~/hooks/useDeveloperTool'
 import { useIframeConfig } from '~/hooks/useIframeConfig'
 import { Card, Page, StyledLogo } from '~/styles/auth'
-
-const { disableSignUp, oidcProviderName } = envGlobalVar()
 
 gql`
   mutation loginUser($input: LoginUserInput!) {
@@ -34,6 +33,7 @@ gql`
 const Login = () => {
   const { translate } = useInternationalization()
   const { isRunningInSalesForceIframe, isRunningInIframeContext } = useIframeConfig()
+  const { disableSignUp, oidcOnly, oidcProviderName } = envGlobalVar()
   const location = useLocation()
   const navigate = useNavigate()
   const { closePanel: closeDevTool } = useDeveloperTool()
@@ -42,6 +42,13 @@ const Login = () => {
   const [searchParams] = useSearchParams()
 
   const lagoErrorCode = searchParams.get('lago_error_code')
+  const autoRedirectToOidc = shouldAutoRedirectToOidc({
+    isRunningInIframeContext,
+    isRunningInSalesForceIframe,
+    lagoErrorCode,
+    oidcOnly,
+    search: searchParams.toString() ? `?${searchParams.toString()}` : '',
+  })
 
   useEffect(() => {
     // Okta login method not authorized
@@ -130,7 +137,18 @@ const Login = () => {
             </Alert>
           )}
 
-          {!isRunningInSalesForceIframe && !isRunningInIframeContext && (
+          {!isRunningInSalesForceIframe && !isRunningInIframeContext && oidcOnly && (
+            <OidcAuthButton
+              autoRedirect={autoRedirectToOidc}
+              mode="login"
+              label={translate('text_1761256672164q53l5eycr3r', {
+                provider: oidcProviderName,
+              })}
+              hideAlert={!!loginError}
+            />
+          )}
+
+          {!isRunningInSalesForceIframe && !isRunningInIframeContext && !oidcOnly && (
             <>
               <Stack spacing={4}>
                 <GoogleAuthButton
@@ -164,46 +182,53 @@ const Login = () => {
             </>
           )}
 
-          <div className="flex flex-col gap-4">
-            <TextInputField
-              // eslint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus
-              name="email"
-              beforeChangeFormatter={['lowercase']}
-              formikProps={formikProps}
-              label={translate('text_62ab2d0396dd6b0361614d60')}
-              placeholder={translate('text_62a99ba2af7535cefacab4bf')}
-            />
+          {!oidcOnly && (
+            <>
+              <div className="flex flex-col gap-4">
+                <TextInputField
+                  // eslint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
+                  name="email"
+                  beforeChangeFormatter={['lowercase']}
+                  formikProps={formikProps}
+                  label={translate('text_62ab2d0396dd6b0361614d60')}
+                  placeholder={translate('text_62a99ba2af7535cefacab4bf')}
+                />
 
-            <div className="relative">
-              <TextInputField
-                name="password"
-                formikProps={formikProps}
-                password
-                label={translate('text_620bc4d4269a55014d493f32')}
-                placeholder={translate('text_620bc4d4269a55014d493f5b')}
-              />
-              <Typography className="absolute right-0 top-0" variant="caption">
-                <Link to={generatePath(FORGOT_PASSWORD_ROUTE)}>
-                  {translate('text_642707b0da1753a9bb6672b5')}
-                </Link>
-              </Typography>
-            </div>
-          </div>
+                <div className="relative">
+                  <TextInputField
+                    name="password"
+                    formikProps={formikProps}
+                    password
+                    label={translate('text_620bc4d4269a55014d493f32')}
+                    placeholder={translate('text_620bc4d4269a55014d493f5b')}
+                  />
+                  <Typography className="absolute right-0 top-0" variant="caption">
+                    <Link to={generatePath(FORGOT_PASSWORD_ROUTE)}>
+                      {translate('text_642707b0da1753a9bb6672b5')}
+                    </Link>
+                  </Typography>
+                </div>
+              </div>
 
-          <Button data-test="submit" fullWidth size="large" onClick={formikProps.submitForm}>
-            {translate('text_620bc4d4269a55014d493f6d')}
-          </Button>
-
-          {!disableSignUp && !isRunningInSalesForceIframe && !isRunningInIframeContext && (
-            <Typography
-              className="mx-auto text-center"
-              variant="caption"
-              html={translate('text_62c84d0029355c83db4dd186', {
-                linkSignUp: SIGN_UP_ROUTE,
-              })}
-            />
+              <Button data-test="submit" fullWidth size="large" onClick={formikProps.submitForm}>
+                {translate('text_620bc4d4269a55014d493f6d')}
+              </Button>
+            </>
           )}
+
+          {!disableSignUp &&
+            !oidcOnly &&
+            !isRunningInSalesForceIframe &&
+            !isRunningInIframeContext && (
+              <Typography
+                className="mx-auto text-center"
+                variant="caption"
+                html={translate('text_62c84d0029355c83db4dd186', {
+                  linkSignUp: SIGN_UP_ROUTE,
+                })}
+              />
+            )}
         </Stack>
       </Card>
     </Page>
