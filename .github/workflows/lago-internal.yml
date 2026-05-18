@@ -6,7 +6,7 @@ on:
 jobs:
   lago-internal:
     name: Lago Internal
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.AMEIDE_RUNS_ON }}
     steps:
       - name: Repository Dispatch
         uses: peter-evans/repository-dispatch@v4
