@@ -13,7 +13,7 @@ jobs:
   test-shard:
     if: github.event.pull_request.draft == false || github.event_name == 'push'
     name: Tests (shard ${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.AMEIDE_RUNS_ON }}
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +60,7 @@ jobs:
     if: always() && (github.event.pull_request.draft == false || github.event_name == 'push')
     name: Merge coverage & SonarQube
     needs: test-shard
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.AMEIDE_RUNS_ON }}
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v6
