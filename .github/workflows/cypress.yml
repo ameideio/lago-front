@@ -8,7 +8,7 @@ jobs:
   cypress-run:
     if: github.event.pull_request.draft == false
     name: Run Test E2E
-    runs-on: ${{ vars.AMEIDE_RUNS_ON }}
+    runs-on: ${{ vars.AMEIDE_DIND_RUNS_ON }}
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v6
